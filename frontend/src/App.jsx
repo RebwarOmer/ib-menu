@@ -1,0 +1,171 @@
+import React, { useState } from 'react'
+import HeroGridCanvas from './components/HeroGridCanvas'
+import FieldCanvas from './components/FieldCanvas'
+import MenuEditor from './components/MenuEditor'
+import { Globe, ExternalLink, Sparkles } from 'lucide-react'
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState('home')
+  const [lang, setLang] = useState('ku') // 'ku' | 'en'
+
+  if (activeTab === 'create') {
+    return <MenuEditor onBack={() => setActiveTab('home')} />
+  }
+
+  const t = {
+    ku: {
+      createMenu: 'دروستکردنی مێنیو',
+      mainWebsite: 'ماڵپەڕی سەرەکی',
+      heroTitle: 'مێنیوی خۆت بێبەرامبەر دروست بکە ئەمڕۆ لەگەڵ',
+      heroSub: 'مێنیوی دیجیتاڵی بەرزترین کوالێتی و پرۆفێشناڵ دروستبکە و دەستکاری بکە بە هەموو شێوەیەکی ئاسان.',
+      createNow: 'دروستکردنی مێنیو ئێستا',
+      visitMain: 'سەردانی ماڵپەڕی سەرەکی'
+    },
+    en: {
+      createMenu: 'Create Menu',
+      mainWebsite: 'Main Website',
+      heroTitle: 'Build your menu for free today with',
+      heroSub: 'Create, customize, and design high quality interactive menus instantly for your business.',
+      createNow: 'Create Menu Now',
+      visitMain: 'Visit Main Website'
+    }
+  }[lang]
+
+  return (
+    <div dir={lang === 'ku' ? 'rtl' : 'ltr'} className="min-h-screen flex flex-col bg-[#141413] text-[#faf9f5] relative font-['Space_Grotesk',sans-serif] overflow-x-hidden">
+      {/* 3D Stacked Burger Logo System */}
+      <FieldCanvas />
+
+      {/* Interactive Background Grid Canvas */}
+      <HeroGridCanvas />
+
+      {/* ALWAYS LTR FIXED NAVBAR (Logo on Left, Links on Right regardless of language) */}
+      <header dir="ltr" className="sticky top-0 z-50 border-b border-slate-800/80 bg-[#141413]/85 backdrop-blur-xl">
+        <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
+          {/* IB Menu Logo (ALWAYS ON LEFT) */}
+          <div
+            onClick={() => setActiveTab('home')}
+            className="flex items-center gap-3 cursor-pointer group"
+          >
+            <img src="/asset-1.svg" alt="IB Menu Logo" className="h-9 w-auto object-contain filter drop-shadow-[0_0_8px_rgba(245,158,11,0.4)]" />
+            <span className="font-extrabold text-2xl tracking-tight text-[#faf9f5] flex items-center">
+              <span className="text-amber-400">IB</span>
+              <span className="ml-1.5 text-white">Menu</span>
+            </span>
+          </div>
+
+          {/* Navigation Links Group (ALWAYS ON RIGHT: Create Menu -> Main Site -> Language Button) */}
+          <nav className="flex items-center gap-6 text-sm font-semibold">
+            <button
+              onClick={() => setActiveTab('create')}
+              className="px-4 py-2 rounded-xl text-slate-200 hover:text-amber-400 hover:bg-slate-800/60 transition-all active:scale-95 flex items-center gap-1.5"
+            >
+              <Sparkles className="w-4 h-4 text-amber-400" />
+              <span>{t.createMenu}</span>
+            </button>
+
+            <a
+              href="https://i-byte.tech"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-2 rounded-xl text-slate-300 hover:text-amber-400 hover:bg-slate-800/60 transition-all active:scale-95 flex items-center gap-1.5"
+            >
+              <span>{t.mainWebsite}</span>
+              <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+            </a>
+
+            <button
+              onClick={() => setLang(lang === 'ku' ? 'en' : 'ku')}
+              className="px-3.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-xs font-bold text-amber-300 flex items-center gap-1.5 transition-all active:scale-95 shadow-sm"
+              title="Switch Language"
+            >
+              <Globe className="w-4 h-4 text-amber-400" />
+              <span>{lang === 'ku' ? 'English' : 'کوردی'}</span>
+            </button>
+          </nav>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1 max-w-4xl w-full mx-auto px-6 flex flex-col justify-center py-16 relative z-20 my-auto">
+        {activeTab === 'home' && (
+          <div className="text-center flex flex-col items-center justify-center">
+            {/* Logo Mark Anchor */}
+            <div id="logoAnchor" className="w-[180px] h-[140px] mx-auto mb-2 flex items-center justify-center pointer-events-none" />
+
+            {/* Typography Logo */}
+            <div className="mb-6 flex items-center justify-center gap-3">
+              <div className="w-1.5 h-12 bg-amber-500 rounded-full shadow-[0_0_12px_rgba(245,158,11,0.6)]"></div>
+              <h2 className="text-6xl sm:text-7xl font-extrabold tracking-tight text-[#faf9f5]">
+                <span className="text-amber-400">IB</span> Menu
+              </h2>
+            </div>
+
+            {/* Title */}
+            <h1 className="text-3xl sm:text-5xl font-extrabold text-[#faf9f5] tracking-tight leading-[1.2] mb-8 max-w-3xl">
+              {t.heroTitle}{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-400 to-lime-400">
+                IB Menu
+              </span>
+            </h1>
+
+            {/* Subtitle */}
+            <p className="text-base sm:text-lg text-[rgba(250,249,245,0.65)] max-w-2xl leading-relaxed mb-10 font-normal">
+              {t.heroSub}
+            </p>
+
+            {/* CTA Buttons */}
+            <div className="flex flex-col sm:flex-row items-center gap-4">
+              <button
+                onClick={() => setActiveTab('create')}
+                className="w-full sm:w-auto px-8 py-4 rounded-lg font-bold text-base text-slate-950 bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 transition-all shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2"
+              >
+                {t.createNow} &rarr;
+              </button>
+              <a
+                href="https://i-byte.tech"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto px-8 py-4 rounded-lg font-medium text-base text-[#faf9f5] bg-[#1c1c1b] border border-[rgba(250,249,245,0.12)] hover:border-amber-500/40 hover:text-amber-300 transition backdrop-blur-sm"
+              >
+                {t.visitMain}
+              </a>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t border-[rgba(250,249,245,0.08)] bg-[#141413]/90 py-8 relative z-20 backdrop-blur-md">
+        <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-[rgba(250,249,245,0.55)]">
+          <div className="flex items-center gap-2">
+            <span>© {new Date().getFullYear()} MenuBuilder. An</span>
+            <span className="text-[#faf9f5] font-bold flex items-center gap-1">
+              <span className="text-amber-400">IB</span> Menu
+            </span>
+            <span>project.</span>
+          </div>
+
+          <div className="flex items-center gap-6">
+            <a
+              href="https://i-byte.tech"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-amber-400 transition font-medium text-[rgba(250,249,245,0.8)]"
+            >
+              i-byte.tech
+            </a>
+            <a
+              href="https://kurdan.i-byte.tech"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-amber-400 transition font-medium text-[rgba(250,249,245,0.8)]"
+            >
+              kurdan.i-byte.tech
+            </a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  )
+}
