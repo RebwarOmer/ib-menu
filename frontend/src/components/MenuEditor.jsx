@@ -33,6 +33,7 @@ import {
   ArrowDown,
   ChevronsUp,
   ChevronsDown,
+  ChevronDown,
   MoreHorizontal,
   Download,
   ArrowLeft,
@@ -99,6 +100,7 @@ export default function MenuEditor({ onBack }) {
 
   // Side Tools Panel State
   const [toolsOpen, setToolsOpen] = useState(true)
+  const [showAddMenu, setShowAddMenu] = useState(false)
   const [isExporting, setIsExporting] = useState(false)
 
   // Contextual Floating Tool Popovers
@@ -262,19 +264,31 @@ export default function MenuEditor({ onBack }) {
     }
   }
 
-  // Calculate Responsive Mobile Auto-Scaling
+  // Calculate Responsive Canvas Auto-Scaling to Fill Space
   useEffect(() => {
     const updateScale = () => {
       if (canvasContainerRef.current) {
-        const containerW = canvasContainerRef.current.clientWidth - 32
-        const newScale = Math.min(1, containerW / canvasWidth)
-        setAutoScale(Math.max(0.3, newScale))
+        const padding = 32
+        const containerW = canvasContainerRef.current.clientWidth - padding
+        const containerH = canvasContainerRef.current.clientHeight - padding
+        if (containerW > 0 && containerH > 0) {
+          const scaleW = containerW / canvasWidth
+          const scaleH = containerH / canvasHeight
+          const fitScale = Math.min(scaleW, scaleH)
+          setAutoScale(fitScale)
+        }
       }
     }
     updateScale()
+    const timer1 = setTimeout(updateScale, 50)
+    const timer2 = setTimeout(updateScale, 350)
     window.addEventListener('resize', updateScale)
-    return () => window.removeEventListener('resize', updateScale)
-  }, [orientation, canvasWidth, toolsOpen])
+    return () => {
+      clearTimeout(timer1)
+      clearTimeout(timer2)
+      window.removeEventListener('resize', updateScale)
+    }
+  }, [orientation, canvasWidth, canvasHeight, toolsOpen])
 
   // SCOPED WHEEL & PINCH ZOOM LISTENER ON CANVAS CONTAINER ONLY
   useEffect(() => {
@@ -323,6 +337,18 @@ export default function MenuEditor({ onBack }) {
           console.error('Failed to load custom font file:', err)
           alert('نەتوانرا فۆنتەکە باربکرێت. تکایە دڵنیا ببەرەوە لە فایلی .ttf یان .woff')
         }
+      }
+      reader.readAsDataURL(file)
+    }
+  }
+
+  // BACKGROUND IMAGE UPLOAD HANDLER
+  const handleUploadBgImage = (e) => {
+    const file = e.target.files[0]
+    if (file) {
+      const reader = new FileReader()
+      reader.onload = (evt) => {
+        updateCurrentPage('bgImage', evt.target.result)
       }
       reader.readAsDataURL(file)
     }
@@ -462,18 +488,13 @@ export default function MenuEditor({ onBack }) {
     setSelectedIds([])
   }
 
-  // 10 Blank Shapes List
+  // 5 Clean Shapes: Square, Circle, Rectangle, Horizontal Line, Vertical Line
   const shapesList = [
-    { id: 'rectangle', label: '١. کارتی ئاسایی', width: 340, height: 130, radius: '12px' },
-    { id: 'square', label: '٢. کارتی چوارگۆشە', width: 180, height: 210, radius: '12px' },
-    { id: 'fit-card', label: '٣. کارتی ورده‌کاری', width: 180, height: 240, radius: '14px' },
-    { id: 'header-banner', label: '٤. بەنەری سەر دێڕ', width: 360, height: 110, radius: '8px' },
-    { id: 'circle-badge', label: '٥. مۆری بازنەیی', width: 140, height: 180, radius: '50%' },
-    { id: 'pill-tag', label: '٦. نیشانەی نرخ', width: 160, height: 100, radius: '999px' },
-    { id: 'divider-line', label: '٧. هێڵی جیاکەرەوە', width: 515, height: 3, radius: '2px' },
-    { id: 'rounded-glass', label: '٨. کارتی ڕووناک', width: 360, height: 140, radius: '20px' },
-    { id: 'outlined-box', label: '٩. چوارچێوە', width: 360, height: 190, radius: '14px' },
-    { id: 'vertical-strip', label: '١٠. بەنەری لا تەنیشت', width: 60, height: 240, radius: '6px' }
+    { id: 'square', width: 180, height: 210, radius: '12px', isLine: false },
+    { id: 'circle', width: 180, height: 210, radius: '50%', isLine: false },
+    { id: 'rectangle', width: 340, height: 140, radius: '12px', isLine: false },
+    { id: 'line-h', width: 360, height: 4, radius: '2px', isLine: true, lineOrientation: 'horizontal' },
+    { id: 'line-v', width: 4, height: 260, radius: '2px', isLine: true, lineOrientation: 'vertical' }
   ]
 
   const addStandaloneText = () => {
@@ -507,18 +528,18 @@ export default function MenuEditor({ onBack }) {
 
   const addShapeElement = (shapeItem) => {
     const newId = 'shape-' + Date.now()
-    const isDivider = shapeItem.id === 'divider-line'
+    const isLine = shapeItem.isLine
     const maxZ = Math.max(...elements.map(e => e.zIndex || 1), 1)
 
     const newElem = {
       id: newId,
-      type: isDivider ? 'divider' : 'item',
+      type: isLine ? 'divider' : 'item',
       shape: shapeItem.id,
-      x: 100,
-      y: 100,
+      x: 150,
+      y: 150,
       width: shapeItem.width,
       height: shapeItem.height,
-      radius: shapeItem.radius,
+      radius: shapeItem.radius || '0px',
       rotation: 0,
       zIndex: maxZ + 1,
       itemName: '',
@@ -530,11 +551,12 @@ export default function MenuEditor({ onBack }) {
       color: '#fbbf24',
       nameColor: '#fbbf24',
       priceColor: '#34d399',
-      bgColor: isDivider ? '#b45309' : '#f8fafc',
+      bgColor: isLine ? '#b45309' : '#f8fafc',
+      opacity: 1,
       footerBgColor: '#1e293b',
       footerBorderColor: '#334155',
       footerRadius: '8px',
-      showBorder: !isDivider,
+      showBorder: !isLine,
       borderColor: '#cbd5e1',
       image: null
     }
@@ -818,115 +840,109 @@ export default function MenuEditor({ onBack }) {
       )}
 
       {/* FIXED LTR STUDIO NAVBAR WITH CLEAN EMBEDDED ZOOM CONTROLS */}
-      <header dir="ltr" className="h-16 flex-shrink-0 border-b border-slate-800/80 bg-[#161922]/90 backdrop-blur-xl px-4 flex items-center justify-between z-30 shadow-xl">
-        {/* Left Section: Back Button & Studio Logo Pill */}
-        <div className="flex items-center gap-3">
+      <header dir="ltr" className="h-14 sm:h-16 flex-shrink-0 border-b border-slate-800/80 bg-[#161922]/90 backdrop-blur-xl px-2 sm:px-4 flex items-center justify-between z-30 shadow-xl gap-1 sm:gap-2">
+        {/* Left Section: Compact Back Button (No logo in studio mode as requested) */}
+        <div className="flex items-center">
           <button
             onClick={onBack}
-            className="px-3 py-1.5 rounded-xl border border-slate-700/80 bg-slate-800/80 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition-all flex items-center gap-1.5 hover:border-amber-500/40 shadow-sm active:scale-95"
+            className="p-1.5 sm:px-3 sm:py-1.5 rounded-xl border border-slate-700/80 bg-slate-800/80 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition-all flex items-center gap-1 hover:border-amber-500/40 shadow-sm active:scale-95 flex-shrink-0"
+            title="گەڕانەوە (Back)"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-amber-400" />
-            <span>گەڕانەوە</span>
+            <ArrowLeft className="w-4 h-4 text-amber-400" />
+            <span className="hidden sm:inline">گەڕانەوە</span>
           </button>
-          
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800/80 shadow-inner">
-            <img src="/asset-1.svg" alt="IB Menu Logo" className="h-6 w-auto object-contain filter drop-shadow-[0_0_8px_rgba(245,158,11,0.4)]" />
-            <h2 className="text-sm font-extrabold tracking-tight text-white flex items-center gap-1">
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-400">IB Menu</span>
-              <span className="text-slate-400 text-xs font-medium ml-1">| ستۆدیۆ</span>
-            </h2>
-          </div>
         </div>
 
         {/* Center Section: Compact History Controls + EMBEDDED STAGE ZOOM PILL */}
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800/80 shadow-md">
+        <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex items-center gap-0.5 sm:gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800/80 shadow-md">
             <button
               onClick={handleUndo}
               disabled={historyIndex <= 0}
-              className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 disabled:opacity-25 text-slate-200 text-xs font-bold transition flex items-center gap-1 min-w-[36px] justify-center active:scale-95"
+              className="p-1 sm:p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 disabled:opacity-25 text-slate-200 text-xs font-bold transition flex items-center justify-center active:scale-95"
               title="Undo"
             >
-              <Undo2 className="w-4 h-4 text-amber-400" />
+              <Undo2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400" />
             </button>
-            <div className="h-4 w-px bg-slate-800" />
+            <div className="h-3 sm:h-4 w-px bg-slate-800" />
             <button
               onClick={handleRedo}
               disabled={historyIndex >= history.length - 1}
-              className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 disabled:opacity-25 text-slate-200 text-xs font-bold transition flex items-center gap-1 min-w-[36px] justify-center active:scale-95"
+              className="p-1 sm:p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 disabled:opacity-25 text-slate-200 text-xs font-bold transition flex items-center justify-center active:scale-95"
               title="Redo"
             >
-              <Redo2 className="w-4 h-4 text-amber-400" />
+              <Redo2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400" />
             </button>
           </div>
 
           {/* EMBEDDED HEADER ZOOM PILL (- 100% +) ALWAYS VISIBLE, WASTES ZERO SPACE */}
-          <div className="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800/80 shadow-md">
+          <div className="flex items-center gap-0.5 sm:gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800/80 shadow-md">
             <button
               onClick={() => setManualZoom(prev => Math.max(0.3, prev - 0.15))}
-              className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition active:scale-95"
-              title="Zoom Out (Ctrl+Scroll Down)"
+              className="p-1 sm:p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition active:scale-95"
+              title="Zoom Out"
             >
-              <ZoomOut className="w-3.5 h-3.5" />
+              <ZoomOut className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
             </button>
             <button
               onClick={() => setManualZoom(1)}
-              className="px-2 py-0.5 rounded-md bg-slate-800 text-[11px] font-mono font-bold text-amber-400 transition hover:bg-slate-700 min-w-[48px] text-center"
-              title="Click to Reset Zoom (100%)"
+              className="px-1.5 sm:px-2 py-0.5 rounded-md bg-slate-800 text-[10px] sm:text-[11px] font-mono font-bold text-amber-400 transition hover:bg-slate-700 min-w-[38px] sm:min-w-[48px] text-center"
+              title="Reset Zoom (100%)"
             >
               {Math.round(manualZoom * 100)}%
             </button>
             <button
               onClick={() => setManualZoom(prev => Math.min(2.5, prev + 0.15))}
-              className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition active:scale-95"
-              title="Zoom In (Ctrl+Scroll Up)"
+              className="p-1 sm:p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition active:scale-95"
+              title="Zoom In"
             >
-              <ZoomIn className="w-3.5 h-3.5" />
+              <ZoomIn className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
             </button>
           </div>
         </div>
 
         {/* Right Section: Orientation, FULLSCREEN APP MODE, Tools & PDF Export */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
           {/* BLOXORZ IMMERSIVE FULLSCREEN APP TOGGLE BUTTON */}
           <button
             onClick={toggleFullScreen}
-            className={`p-2 rounded-xl border transition-all text-xs font-bold flex items-center justify-center shadow-sm active:scale-95 ${
+            className={`p-1.5 sm:p-2 rounded-xl border transition-all text-xs font-bold flex items-center justify-center shadow-sm active:scale-95 ${
               isFullscreen ? 'bg-amber-400 text-slate-950 border-amber-400 shadow-amber-500/20' : 'bg-slate-800/80 text-amber-400 border-slate-700 hover:border-amber-400'
             }`}
-            title="Toggle Immersive Fullscreen App Mode"
+            title="Toggle Fullscreen App Mode"
           >
-            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            {isFullscreen ? <Minimize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <Maximize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
           </button>
 
           {/* PORTRAIT VS LANDSCAPE A4 TOGGLE */}
-          <div className="flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800/80 text-xs shadow-inner">
+          <div className="flex items-center bg-slate-900/90 p-0.5 sm:p-1 rounded-xl border border-slate-800/80 text-xs shadow-inner flex-shrink-0">
             <button
               onClick={() => setOrientation('portrait')}
-              className={`px-3 py-1 rounded-lg font-bold transition-all text-xs ${
+              className={`px-2 sm:px-3 py-1 rounded-lg font-bold transition-all text-[10px] sm:text-xs ${
                 orientation === 'portrait' ? 'bg-amber-400 text-slate-950 shadow-md' : 'text-slate-400 hover:text-white'
               }`}
             >
-              ستونی (Portrait)
+              ستونی
             </button>
             <button
               onClick={() => setOrientation('landscape')}
-              className={`px-3 py-1 rounded-lg font-bold transition-all text-xs ${
+              className={`px-2 sm:px-3 py-1 rounded-lg font-bold transition-all text-[10px] sm:text-xs ${
                 orientation === 'landscape' ? 'bg-amber-400 text-slate-950 shadow-md' : 'text-slate-400 hover:text-white'
               }`}
             >
-              ئاسۆیی (Landscape)
+              ئاسۆیی
             </button>
           </div>
 
           {/* TOGGLE TOOLS PANEL */}
           <button
             onClick={() => setToolsOpen(!toolsOpen)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 shadow-sm active:scale-95 ${
+            className={`p-1.5 sm:px-3 sm:py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1 sm:gap-1.5 shadow-sm active:scale-95 flex-shrink-0 ${
               toolsOpen ? 'bg-amber-400 text-slate-950 border-amber-400 shadow-amber-500/20' : 'bg-slate-800/80 text-slate-300 border-slate-700'
             }`}
+            title="ئامرازەکان (Tools)"
           >
-            <Sliders className="w-4 h-4" />
+            <Sliders className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             <span className="hidden sm:inline">ئامرازەکان</span>
           </button>
 
@@ -934,10 +950,11 @@ export default function MenuEditor({ onBack }) {
           <button
             onClick={handleExportPDF}
             disabled={isExporting}
-            className="px-4 py-1.5 rounded-xl font-extrabold text-xs text-slate-950 bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 transition-all shadow-md shadow-amber-500/20 hover:shadow-amber-500/35 active:scale-95 flex items-center gap-1.5 disabled:opacity-50"
+            className="px-2.5 sm:px-4 py-1.5 rounded-xl font-extrabold text-xs text-slate-950 bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 transition-all shadow-md shadow-amber-500/20 hover:shadow-amber-500/35 active:scale-95 flex items-center gap-1 sm:gap-1.5 disabled:opacity-50 flex-shrink-0"
           >
-            {isExporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-            <span>{isExporting ? 'داگرتن...' : 'داگرتنی pdf'}</span>
+            {isExporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
+            <span className="hidden sm:inline">{isExporting ? 'داگرتن...' : 'داگرتنی pdf'}</span>
+            <span className="sm:hidden">{isExporting ? '...' : 'PDF'}</span>
           </button>
         </div>
       </header>
@@ -971,27 +988,65 @@ export default function MenuEditor({ onBack }) {
                 </div>
               </div>
 
-              {/* + ADD TEXT BUTTON */}
-              <button
-                onClick={addStandaloneText}
-                className="w-full py-2.5 px-3 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-xs font-semibold text-amber-300 flex items-center justify-center gap-2 transition"
-              >
-                + زیادکردنی دەق
-              </button>
+              {/* SINGLE COMBINED ADD MENU BUTTON (Add Text, Add Image, Upload Font) */}
+              <div className="relative">
+                <button
+                  onClick={() => setShowAddMenu(!showAddMenu)}
+                  className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 border border-amber-500/40 text-xs font-extrabold text-amber-300 flex items-center justify-between transition shadow-sm active:scale-95"
+                >
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-amber-400" />
+                    <span>+ زیادکردنی دەق / وێنە / فۆنت</span>
+                  </div>
+                  <ChevronDown className={`w-4 h-4 text-amber-400 transition-transform duration-200 ${showAddMenu ? 'rotate-180' : ''}`} />
+                </button>
 
-              {/* Custom Graphic Asset Upload */}
-              <label className="w-full py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center justify-center gap-2 cursor-pointer transition">
-                <Upload className="w-3.5 h-3.5" />
-                + بارکردنی لۆگۆ / وێنە
-                <input type="file" accept="image/*" onChange={handleUploadAsset} className="hidden" />
-              </label>
+                {showAddMenu && (
+                  <div className="mt-2 p-2 bg-[#1c202c] border border-amber-500/30 rounded-xl space-y-1.5 shadow-xl">
+                    {/* 1. Add Text */}
+                    <button
+                      onClick={() => {
+                        addStandaloneText()
+                        setShowAddMenu(false)
+                      }}
+                      className="w-full py-2 px-3 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-2.5 transition text-right"
+                    >
+                      <Type className="w-4 h-4 text-amber-400 flex-shrink-0" />
+                      <span>+ زیادکردنی دەق</span>
+                    </button>
 
-              {/* DYNAMIC CUSTOM FONT UPLOAD BUTTON */}
-              <label className="w-full py-2 px-3 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-xs font-semibold text-amber-300 flex items-center justify-center gap-2 cursor-pointer transition shadow-sm">
-                <Baseline className="w-3.5 h-3.5 text-amber-400" />
-                + بارکردنی فۆنت (.ttf, .otf, .woff)
-                <input type="file" accept=".ttf,.otf,.woff,.woff2" onChange={handleUploadCustomFont} className="hidden" />
-              </label>
+                    {/* 2. Add Image (Renamed to زیادکردنی وێنە) */}
+                    <label className="w-full py-2 px-3 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-2.5 cursor-pointer transition text-right">
+                      <ImageIcon className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                      <span>+ زیادکردنی وێنە</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          handleUploadAsset(e)
+                          setShowAddMenu(false)
+                        }}
+                        className="hidden"
+                      />
+                    </label>
+
+                    {/* 3. Upload Font */}
+                    <label className="w-full py-2 px-3 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs font-semibold text-amber-300 flex items-center gap-2.5 cursor-pointer transition text-right">
+                      <Baseline className="w-4 h-4 text-amber-400 flex-shrink-0" />
+                      <span>+ بارکردنی فۆنت (.ttf, .woff)</span>
+                      <input
+                        type="file"
+                        accept=".ttf,.otf,.woff,.woff2"
+                        onChange={(e) => {
+                          handleUploadCustomFont(e)
+                          setShowAddMenu(false)
+                        }}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+                )}
+              </div>
 
               {/* PASTE BUTTON IN SIDEBAR */}
               {clipboard && clipboard.length > 0 && (
@@ -1004,34 +1059,78 @@ export default function MenuEditor({ onBack }) {
                 </button>
               )}
 
-              {/* Canvas Background Color */}
-              <div className="bg-[#1c202c] p-3 rounded-xl border border-slate-800 flex items-center justify-between text-xs text-slate-300">
-                <span>ڕەنگی پاشبنەما:</span>
-                <input
-                  type="color"
-                  value={currentPage ? (currentPage.bgColor || '#ffffff') : '#ffffff'}
-                  onChange={(e) => updateCurrentPage('bgColor', e.target.value)}
-                  className="w-8 h-8 rounded border border-slate-700 cursor-pointer bg-transparent"
-                />
+              {/* CANVAS BACKGROUND SETTINGS (Color & Background Image Option) */}
+              <div className="bg-[#1c202c] p-3 rounded-xl border border-slate-800 space-y-2.5">
+                <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                  <Palette className="w-3.5 h-3.5 text-amber-400" />
+                  <span>پاشبنەمای پەڕە (Background)</span>
+                </h4>
+
+                <div className="flex items-center justify-between text-xs text-slate-300 bg-slate-900/80 p-2 rounded-lg border border-slate-800">
+                  <span>ڕەنگی پاشبنەما:</span>
+                  <input
+                    type="color"
+                    value={currentPage ? (currentPage.bgColor || '#ffffff') : '#ffffff'}
+                    onChange={(e) => updateCurrentPage('bgColor', e.target.value)}
+                    className="w-8 h-8 rounded border border-slate-700 cursor-pointer bg-transparent"
+                  />
+                </div>
+
+                {/* Background Image Upload */}
+                <div className="bg-slate-900/80 p-2 rounded-lg border border-slate-800 space-y-1.5">
+                  <label className="w-full py-1.5 px-2.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center justify-center gap-2 cursor-pointer transition">
+                    <Upload className="w-3.5 h-3.5 text-amber-400" />
+                    <span>+ بارکردنی وێنەی پاشبنەما</span>
+                    <input type="file" accept="image/*" onChange={handleUploadBgImage} className="hidden" />
+                  </label>
+
+                  {currentPage && currentPage.bgImage && (
+                    <div className="flex items-center justify-between pt-1">
+                      <span className="text-[10px] text-emerald-400 font-semibold">وێنەی پاشبنەما چالاکە</span>
+                      <button
+                        onClick={() => updateCurrentPage('bgImage', null)}
+                        className="text-[10px] text-red-400 hover:underline"
+                      >
+                        سڕینەوەی وێنە
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
 
-              {/* Shapes Palette */}
+              {/* Shapes & Lines Palette (Square, Circle, Rectangle, Horizontal Line, Vertical Line) */}
               <div className="bg-[#1c202c] p-3 rounded-xl border border-slate-800 space-y-2">
                 <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
-                  زیادکردنی شێوە بێدەقەکان
+                  شێوەکان و هێڵەکان
                 </h4>
-                <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
+                <div className="grid grid-cols-5 gap-1.5">
                   {shapesList.map((shapeItem) => (
                     <button
                       key={shapeItem.id}
                       onClick={() => addShapeElement(shapeItem)}
-                      className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 flex flex-col items-center gap-1 transition text-center"
+                      className="h-11 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 hover:border-amber-400 flex items-center justify-center transition active:scale-95 shadow-sm p-1"
+                      title={
+                        shapeItem.id === 'square' ? 'چوارگۆشە' :
+                        shapeItem.id === 'circle' ? 'بازنە' :
+                        shapeItem.id === 'rectangle' ? 'لاڕێک' :
+                        shapeItem.id === 'line-h' ? 'هێڵی ئاسۆیی' : 'هێڵی ستوونی'
+                      }
                     >
-                      <div
-                        className="w-7 h-4 border border-amber-400 bg-amber-400/20"
-                        style={{ borderRadius: shapeItem.radius }}
-                      ></div>
-                      <span className="text-[10px] truncate w-full">{shapeItem.label}</span>
+                      {shapeItem.id === 'square' && (
+                        <div className="w-5 h-5 border-2 border-amber-400 bg-amber-400/20 rounded-md" />
+                      )}
+                      {shapeItem.id === 'circle' && (
+                        <div className="w-5 h-5 border-2 border-amber-400 bg-amber-400/20 rounded-full" />
+                      )}
+                      {shapeItem.id === 'rectangle' && (
+                        <div className="w-7 h-4 border-2 border-amber-400 bg-amber-400/20 rounded-md" />
+                      )}
+                      {shapeItem.id === 'line-h' && (
+                        <div className="w-6 h-1 bg-amber-400 rounded-full" />
+                      )}
+                      {shapeItem.id === 'line-v' && (
+                        <div className="w-1 h-6 bg-amber-400 rounded-full" />
+                      )}
                     </button>
                   ))}
                 </div>
@@ -1069,6 +1168,80 @@ export default function MenuEditor({ onBack }) {
                       سڕینەوە
                     </button>
                   </div>
+
+                  {/* LINE PROPERTIES INSPECTOR (For Horizontal / Vertical Lines) */}
+                  {primarySelectedElem.type === 'divider' && (
+                    <div className="p-2.5 bg-slate-900/90 rounded-xl border border-amber-500/30 space-y-3">
+                      <label className="block text-[10px] font-bold text-amber-400 border-b border-slate-800 pb-1">
+                        تایبەتمەندییەکانی هێڵ:
+                      </label>
+                      
+                      {/* Line Color */}
+                      <div>
+                        <label className="block text-[9px] text-slate-300 mb-1">ڕەنگی هێڵ:</label>
+                        <input
+                          type="color"
+                          value={primarySelectedElem.bgColor || primarySelectedElem.color || '#b45309'}
+                          onChange={(e) => {
+                            updateSelected('bgColor', e.target.value)
+                            updateSelected('color', e.target.value)
+                          }}
+                          className="w-full h-7 rounded border border-slate-700 cursor-pointer bg-transparent"
+                        />
+                      </div>
+
+                      {/* Line Thickness */}
+                      <div>
+                        <div className="flex items-center justify-between text-[9px] text-slate-300 mb-1">
+                          <span>ئەستووری هێڵ (Width/Thickness):</span>
+                          <span className="font-mono font-bold text-amber-400">
+                            {(primarySelectedElem.width < primarySelectedElem.height ? primarySelectedElem.width : primarySelectedElem.height) || 4}px
+                          </span>
+                        </div>
+                        <input
+                          type="range"
+                          min="1"
+                          max="30"
+                          value={(primarySelectedElem.width < primarySelectedElem.height ? primarySelectedElem.width : primarySelectedElem.height) || 4}
+                          onChange={(e) => {
+                            const val = parseInt(e.target.value) || 2
+                            updateElements(elements.map(el => {
+                              if (selectedIds.includes(el.id)) {
+                                const isVert = el.height > el.width
+                                return {
+                                  ...el,
+                                  width: isVert ? val : el.width,
+                                  height: isVert ? el.height : val,
+                                  lineThickness: val
+                                }
+                              }
+                              return el
+                            }))
+                          }}
+                          className="w-full accent-amber-400 cursor-pointer"
+                        />
+                      </div>
+
+                      {/* Line Opacity */}
+                      <div>
+                        <div className="flex items-center justify-between text-[9px] text-slate-300 mb-1">
+                          <span>ڕوونی هێڵ (Opacity):</span>
+                          <span className="font-mono font-bold text-amber-400">
+                            {Math.round((primarySelectedElem.opacity !== undefined ? primarySelectedElem.opacity : 1) * 100)}%
+                          </span>
+                        </div>
+                        <input
+                          type="range"
+                          min="0.1"
+                          max="1"
+                          step="0.05"
+                          value={primarySelectedElem.opacity !== undefined ? primarySelectedElem.opacity : 1}
+                          onChange={(e) => updateSelected('opacity', parseFloat(e.target.value))}
+                          className="w-full accent-amber-400 cursor-pointer"
+                        />
+                      </div>
+                    </div>
+                  )}
 
                   {/* FONT FAMILY SELECTOR DROPDOWN IN INSPECTOR */}
                   {(primarySelectedElem.type === 'title' || primarySelectedElem.type === 'standalone-text' || primarySelectedElem.type === 'item') && (
@@ -1239,13 +1412,13 @@ export default function MenuEditor({ onBack }) {
         {/* CENTER CANVAS STAGE AREA WITH INDEPENDENT WHEEL & PINCH ZOOM */}
         <div
           ref={canvasContainerRef}
-          className="flex-1 h-full overflow-auto overscroll-contain p-4 sm:p-8 flex justify-center items-start bg-[#0a0c10] relative min-w-0"
+          className="flex-1 h-full overflow-auto overscroll-contain bg-[#0a0c10] relative min-w-0 flex items-center justify-center p-4"
         >
           <div
+            className="relative flex items-center justify-center flex-shrink-0 m-auto"
             style={{
               width: `${canvasWidth * effectiveScale}px`,
-              height: `${canvasHeight * effectiveScale}px`,
-              position: 'relative'
+              height: `${canvasHeight * effectiveScale}px`
             }}
           >
             {/* SNAP GUIDES LINES */}
@@ -1264,11 +1437,12 @@ export default function MenuEditor({ onBack }) {
 
             <div
               id="a4-menu-canvas"
-              className="relative shadow-2xl rounded-sm transition-transform select-none origin-top-right overflow-hidden"
+              className="relative shadow-2xl rounded-sm transition-transform select-none overflow-visible flex-shrink-0"
               style={{
                 width: `${canvasWidth}px`,
                 height: `${canvasHeight}px`,
                 transform: `scale(${effectiveScale})`,
+                transformOrigin: 'center center',
                 backgroundColor: currentPage ? (currentPage.bgColor || '#ffffff') : '#ffffff',
                 backgroundImage: currentPage && currentPage.bgImage ? `url(${currentPage.bgImage})` : 'none',
                 backgroundSize: 'cover',
@@ -1308,7 +1482,7 @@ export default function MenuEditor({ onBack }) {
                       top: `${el.y}px`,
                       width: `${el.width}px`,
                       height: `${el.height}px`,
-                      zIndex: el.zIndex || 1,
+                      zIndex: isSelected ? 9999 : (el.zIndex || 1),
                       transform: `rotate(${el.rotation || 0}deg)`,
                       transformOrigin: 'center center',
                       fontFamily: `${fontStyle}, 'Noto Kufi Arabic', sans-serif`,
@@ -1351,9 +1525,15 @@ export default function MenuEditor({ onBack }) {
                       </div>
                     )}
 
-                    {/* Divider Element */}
+                    {/* Divider / Line Element */}
                     {el.type === 'divider' && (
-                      <div className="w-full h-full bg-amber-600 opacity-80" />
+                      <div
+                        className="w-full h-full rounded-full transition-all"
+                        style={{
+                          backgroundColor: el.bgColor || el.color || '#b45309',
+                          opacity: el.opacity !== undefined ? el.opacity : 1
+                        }}
+                      />
                     )}
 
                     {/* EVERY SHAPE ITEM HAS IMAGE CONTAINER + NAME | PRICE FOOTER STRIP */}
@@ -1413,7 +1593,7 @@ export default function MenuEditor({ onBack }) {
                     {/* PICSART FLOATING CONTEXTUAL TOOLBAR ANCHORED DIRECTLY ABOVE ELEMENT */}
                     {isSelected && (
                       <div
-                        className="absolute -top-16 left-1/2 -translate-x-1/2 bg-slate-900/95 border border-amber-500/50 shadow-2xl rounded-2xl p-1.5 flex items-center gap-1.5 z-50 backdrop-blur-md"
+                        className="absolute -top-16 left-1/2 -translate-x-1/2 bg-slate-900/95 border border-amber-500/50 shadow-2xl rounded-2xl p-1.5 flex items-center gap-1.5 z-[9999] backdrop-blur-md"
                         onMouseDown={(e) => e.stopPropagation()}
                         onTouchStart={(e) => e.stopPropagation()}
                       >
@@ -1445,7 +1625,7 @@ export default function MenuEditor({ onBack }) {
                           <ClipboardCheck className="w-4 h-4" />
                         </button>
 
-                        {/* DISTINCT TEXT FORMATTING POPOVER BUTTON (Typography Baseline Icon) */}
+                        {/* DISTINCT TEXT FORMATTING OR LINE ATTRIBUTES POPOVER BUTTON */}
                         <div className="relative">
                           <button
                             onClick={() => {
@@ -1455,14 +1635,88 @@ export default function MenuEditor({ onBack }) {
                             className={`w-10 h-10 rounded-xl flex items-center justify-center transition active:scale-95 ${
                               showStyleMenu ? 'bg-amber-400 text-slate-950 font-bold' : 'bg-slate-800 hover:bg-slate-700 text-amber-300'
                             }`}
-                            title="Text Formatting & Alignment"
+                            title={primarySelectedElem.type === 'divider' ? 'Line Attributes' : 'Text Formatting & Alignment'}
                           >
-                            <Baseline className="w-4 h-4" />
+                            {primarySelectedElem.type === 'divider' ? <Sliders className="w-4 h-4 text-amber-400" /> : <Baseline className="w-4 h-4" />}
                           </button>
 
+                          {/* LINE ATTRIBUTES POPOVER (FOR HORIZONTAL/VERTICAL LINES) */}
+                          {showStyleMenu && primarySelectedElem && primarySelectedElem.type === 'divider' && (
+                            <div className="absolute top-12 right-0 bg-[#161922] border border-amber-500/40 rounded-2xl p-3 shadow-2xl flex flex-col gap-3 w-64 z-[99999] text-right">
+                              <h4 className="text-[11px] font-bold text-amber-400 border-b border-slate-800 pb-1">
+                                تایبەتمەندییەکانی هێڵ:
+                              </h4>
+
+                              {/* Color */}
+                              <div>
+                                <label className="block text-[10px] text-slate-300 mb-1">ڕەنگی هێڵ:</label>
+                                <input
+                                  type="color"
+                                  value={primarySelectedElem.bgColor || primarySelectedElem.color || '#b45309'}
+                                  onChange={(e) => {
+                                    updateSelected('bgColor', e.target.value)
+                                    updateSelected('color', e.target.value)
+                                  }}
+                                  className="w-full h-8 rounded-lg border border-slate-700 cursor-pointer bg-transparent"
+                                />
+                              </div>
+
+                              {/* Thickness */}
+                              <div>
+                                <div className="flex items-center justify-between text-[10px] text-slate-300 mb-1">
+                                  <span>ئەستووری هێڵ (Thickness):</span>
+                                  <span className="font-mono font-bold text-amber-400">
+                                    {(primarySelectedElem.width < primarySelectedElem.height ? primarySelectedElem.width : primarySelectedElem.height) || 4}px
+                                  </span>
+                                </div>
+                                <input
+                                  type="range"
+                                  min="1"
+                                  max="30"
+                                  value={(primarySelectedElem.width < primarySelectedElem.height ? primarySelectedElem.width : primarySelectedElem.height) || 4}
+                                  onChange={(e) => {
+                                    const val = parseInt(e.target.value) || 2
+                                    updateElements(elements.map(el => {
+                                      if (selectedIds.includes(el.id)) {
+                                        const isVert = el.height > el.width
+                                        return {
+                                          ...el,
+                                          width: isVert ? val : el.width,
+                                          height: isVert ? el.height : val,
+                                          lineThickness: val
+                                        }
+                                      }
+                                      return el
+                                    }))
+                                  }}
+                                  className="w-full accent-amber-400 cursor-pointer"
+                                />
+                              </div>
+
+                              {/* Opacity */}
+                              <div>
+                                <div className="flex items-center justify-between text-[10px] text-slate-300 mb-1">
+                                  <span>ڕوونی هێڵ (Opacity):</span>
+                                  <span className="font-mono font-bold text-amber-400">
+                                    {Math.round((primarySelectedElem.opacity !== undefined ? primarySelectedElem.opacity : 1) * 100)}%
+                                  </span>
+                                </div>
+                                <input
+                                  type="range"
+                                  min="0.1"
+                                  max="1"
+                                  step="0.05"
+                                  value={primarySelectedElem.opacity !== undefined ? primarySelectedElem.opacity : 1}
+                                  onChange={(e) => updateSelected('opacity', parseFloat(e.target.value))}
+                                  className="w-full accent-amber-400 cursor-pointer"
+                                />
+                              </div>
+                            </div>
+                          )}
+
                           {/* TEXT FORMATTING & ALIGNMENT QUICK EDIT POPOVER */}
-                          {showStyleMenu && (
-                            <div className="absolute top-12 right-0 bg-[#161922] border border-slate-700 rounded-2xl p-3 shadow-2xl flex flex-col gap-2.5 w-64 z-50 text-right">
+                          {showStyleMenu && primarySelectedElem && primarySelectedElem.type !== 'divider' && (
+                            <div className="absolute top-12 right-0 bg-[#161922] border border-slate-700 rounded-2xl p-3 shadow-2xl flex flex-col gap-2.5 w-64 z-[99999] text-right">
                               {/* ALIGNMENT BUTTONS */}
                               <div>
                                 <label className="block text-[10px] font-bold text-amber-400 mb-1">

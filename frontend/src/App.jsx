@@ -41,45 +41,45 @@ export default function App() {
 
       {/* ALWAYS LTR FIXED NAVBAR (Logo on Left, Links on Right regardless of language) */}
       <header dir="ltr" className="sticky top-0 z-50 border-b border-slate-800/80 bg-[#141413]/85 backdrop-blur-xl">
-        <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
           {/* IB Menu Logo (ALWAYS ON LEFT) */}
           <div
             onClick={() => setActiveTab('home')}
-            className="flex items-center gap-3 cursor-pointer group"
+            className="flex items-center gap-2 sm:gap-3 cursor-pointer group flex-shrink-0"
           >
-            <img src="/asset-1.svg" alt="IB Menu Logo" className="h-9 w-auto object-contain filter drop-shadow-[0_0_8px_rgba(245,158,11,0.4)]" />
-            <span className="font-extrabold text-2xl tracking-tight text-[#faf9f5] flex items-center">
+            <img src="/asset-1.svg" alt="IB Menu Logo" className="h-7 sm:h-9 w-auto object-contain filter drop-shadow-[0_0_8px_rgba(245,158,11,0.4)]" />
+            <span className="font-extrabold text-lg sm:text-2xl tracking-tight text-[#faf9f5] flex items-center">
               <span className="text-amber-400">IB</span>
-              <span className="ml-1.5 text-white">Menu</span>
+              <span className="ml-1 sm:ml-1.5 text-white">Menu</span>
             </span>
           </div>
 
           {/* Navigation Links Group (ALWAYS ON RIGHT: Create Menu -> Main Site -> Language Button) */}
-          <nav className="flex items-center gap-6 text-sm font-semibold">
+          <nav className="flex items-center gap-1.5 sm:gap-6 text-xs sm:text-sm font-semibold">
             <button
               onClick={() => setActiveTab('create')}
-              className="px-4 py-2 rounded-xl text-slate-200 hover:text-amber-400 hover:bg-slate-800/60 transition-all active:scale-95 flex items-center gap-1.5"
+              className="px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-slate-200 hover:text-amber-400 hover:bg-slate-800/60 transition-all active:scale-95 flex items-center gap-1 sm:gap-1.5"
             >
-              <Sparkles className="w-4 h-4 text-amber-400" />
-              <span>{t.createMenu}</span>
+              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 flex-shrink-0" />
+              <span className="whitespace-nowrap">{t.createMenu}</span>
             </button>
 
             <a
               href="https://i-byte.tech"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-4 py-2 rounded-xl text-slate-300 hover:text-amber-400 hover:bg-slate-800/60 transition-all active:scale-95 flex items-center gap-1.5"
+              className="px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-slate-300 hover:text-amber-400 hover:bg-slate-800/60 transition-all active:scale-95 flex items-center gap-1 sm:gap-1.5"
             >
-              <span>{t.mainWebsite}</span>
-              <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+              <span className="whitespace-nowrap">{t.mainWebsite}</span>
+              <ExternalLink className="w-3 h-3 sm:w-3.5 sm:h-3.5 opacity-70 flex-shrink-0" />
             </a>
 
             <button
               onClick={() => setLang(lang === 'ku' ? 'en' : 'ku')}
-              className="px-3.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-xs font-bold text-amber-300 flex items-center gap-1.5 transition-all active:scale-95 shadow-sm"
+              className="px-2.5 py-1.5 sm:px-3.5 sm:py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-[11px] sm:text-xs font-bold text-amber-300 flex items-center gap-1 sm:gap-1.5 transition-all active:scale-95 shadow-sm flex-shrink-0"
               title="Switch Language"
             >
-              <Globe className="w-4 h-4 text-amber-400" />
+              <Globe className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 flex-shrink-0" />
               <span>{lang === 'ku' ? 'English' : 'کوردی'}</span>
             </button>
           </nav>
