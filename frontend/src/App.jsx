@@ -56,16 +56,8 @@ export default function App() {
             </span>
           </div>
 
-          {/* Navigation Links Group (ALWAYS ON RIGHT: Create Menu -> Main Site -> Language Button) */}
+          {/* Navigation Links Group */}
           <nav className="flex items-center gap-1.5 sm:gap-6 text-xs sm:text-sm font-semibold">
-            <button
-              onClick={() => setActiveTab('create')}
-              className="px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-slate-200 hover:text-amber-400 hover:bg-slate-800/60 transition-all active:scale-95 flex items-center gap-1 sm:gap-1.5"
-            >
-              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 flex-shrink-0" />
-              <span className="whitespace-nowrap">{t.createMenu}</span>
-            </button>
-
             <a
               href="https://i-byte.tech"
               target="_blank"
