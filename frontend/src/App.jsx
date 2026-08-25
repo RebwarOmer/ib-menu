@@ -16,7 +16,8 @@ export default function App() {
     ku: {
       createMenu: 'دروستکردنی مێنیو',
       mainWebsite: 'ماڵپەڕی سەرەکی',
-      heroTitle: 'مێنیوی خۆت بێبەرامبەر دروست بکە ئەمڕۆ لەگەڵ',
+      heroTitle: 'جوانترین و ناوەزەترین مێنیوو دروست بکە بەئاسانترین شێوە و',
+      heroHighlight: '١٠٠% بە خۆڕایی',
       heroSub: 'مێنیوی دیجیتاڵی بەرزترین کوالێتی و پرۆفێشناڵ دروستبکە و دەستکاری بکە بە هەموو شێوەیەکی ئاسان.',
       createNow: 'دروستکردنی مێنیو ئێستا',
       visitMain: 'سەردانی ماڵپەڕی سەرەکی'
@@ -24,7 +25,8 @@ export default function App() {
     en: {
       createMenu: 'Create Menu',
       mainWebsite: 'Main Website',
-      heroTitle: 'Build your menu for free today with',
+      heroTitle: 'Build the most beautiful & amazing menu easily and',
+      heroHighlight: '100% Free',
       heroSub: 'Create, customize, and design high quality interactive menus instantly for your business.',
       createNow: 'Create Menu Now',
       visitMain: 'Visit Main Website'
@@ -87,48 +89,50 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-4xl w-full mx-auto px-6 flex flex-col justify-center py-16 relative z-20 my-auto">
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 flex flex-col justify-center py-12 sm:py-16 relative z-20 my-auto">
         {activeTab === 'home' && (
           <div className="text-center flex flex-col items-center justify-center">
             {/* Logo Mark Anchor */}
-            <div id="logoAnchor" className="w-[180px] h-[140px] mx-auto mb-2 flex items-center justify-center pointer-events-none" />
+            <div id="logoAnchor" className="w-[180px] h-[130px] mx-auto mb-1 flex items-center justify-center pointer-events-none" />
 
             {/* Typography Logo */}
-            <div className="mb-6 flex items-center justify-center gap-3">
-              <div className="w-1.5 h-12 bg-amber-500 rounded-full shadow-[0_0_12px_rgba(245,158,11,0.6)]"></div>
-              <h2 className="text-6xl sm:text-7xl font-extrabold tracking-tight text-[#faf9f5]">
+            <div className="mb-4 flex items-center justify-center gap-3">
+              <div className="w-1.5 h-10 sm:h-12 bg-amber-500 rounded-full shadow-[0_0_12px_rgba(245,158,11,0.6)]"></div>
+              <h2 className="text-5xl sm:text-7xl font-extrabold tracking-tight text-[#faf9f5]">
                 <span className="text-amber-400">IB</span> Menu
               </h2>
             </div>
 
             {/* Title */}
-            <h1 className="text-3xl sm:text-5xl font-extrabold text-[#faf9f5] tracking-tight leading-[1.2] mb-8 max-w-3xl">
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-[#faf9f5] tracking-tight leading-relaxed sm:leading-[1.4] mb-6 max-w-3xl mx-auto px-2">
               {t.heroTitle}{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-400 to-lime-400">
-                IB Menu
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-400 to-lime-400 font-black inline-block mt-1 sm:mt-0">
+                {t.heroHighlight}
               </span>
             </h1>
 
             {/* Subtitle */}
-            <p className="text-base sm:text-lg text-[rgba(250,249,245,0.65)] max-w-2xl leading-relaxed mb-10 font-normal">
+            <p className="text-sm sm:text-base text-[rgba(250,249,245,0.7)] max-w-2xl leading-relaxed mb-8 font-normal px-4">
               {t.heroSub}
             </p>
 
             {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row items-center gap-4">
+            <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
               <button
                 onClick={() => setActiveTab('create')}
-                className="w-full sm:w-auto px-8 py-4 rounded-lg font-bold text-base text-slate-950 bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 transition-all shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2"
+                className="w-full sm:w-auto px-8 py-4 rounded-xl font-extrabold text-base text-slate-950 bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 transition-all shadow-xl shadow-amber-500/25 hover:shadow-amber-500/40 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2"
               >
-                {t.createNow} &rarr;
+                <Sparkles className="w-5 h-5 text-slate-950" />
+                <span>{t.createNow} &rarr;</span>
               </button>
               <a
                 href="https://i-byte.tech"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:w-auto px-8 py-4 rounded-lg font-medium text-base text-[#faf9f5] bg-[#1c1c1b] border border-[rgba(250,249,245,0.12)] hover:border-amber-500/40 hover:text-amber-300 transition backdrop-blur-sm"
+                className="w-full sm:w-auto px-8 py-4 rounded-xl font-bold text-base text-[#faf9f5] bg-[#1c1c1b] border border-[rgba(250,249,245,0.15)] hover:border-amber-500/50 hover:text-amber-300 transition backdrop-blur-sm flex items-center justify-center gap-2"
               >
-                {t.visitMain}
+                <span>{t.visitMain}</span>
+                <ExternalLink className="w-4 h-4 opacity-70" />
               </a>
             </div>
           </div>
