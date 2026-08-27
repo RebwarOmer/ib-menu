@@ -17,7 +17,7 @@ export const TEMPLATE_1 = {
       height: 50,
       rotation: 0,
       zIndex: 2,
-      text: 'ibyte restorant',
+      text: 'ibyte restaurant',
       fontFamily: 'Rabar_032',
       fontSize: 32,
       color: '#ffffff',

@@ -7,7 +7,7 @@ export const TEMPLATE_3 = {
   bgColor: '#d97706',
   bgImage: template3Complete,
   elements: [
-    // Left Column Header: iByte RESTORANT
+    // Left Column Header: iByte RESTAURANT
     {
       id: 't3-title',
       type: 'title',
@@ -31,7 +31,7 @@ export const TEMPLATE_3 = {
       width: 200,
       height: 25,
       zIndex: 2,
-      text: 'RESTORANT',
+      text: 'RESTAURANT',
       fontFamily: 'Space Grotesk',
       fontSize: 16,
       color: '#3f2a1d',

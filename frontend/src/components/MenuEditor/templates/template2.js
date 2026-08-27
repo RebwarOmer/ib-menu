@@ -51,7 +51,7 @@ export const TEMPLATE_2 = {
       height: 30,
       rotation: 0,
       zIndex: 2,
-      text: 'ibyte restorant',
+      text: 'ibyte restaurant',
       fontFamily: 'Space Grotesk',
       fontSize: 18,
       color: '#fbbf24',

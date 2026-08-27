@@ -7,7 +7,7 @@ export const TEMPLATE_4 = {
   bgColor: '#0f172a',
   bgImage: template4Complete,
   elements: [
-    // Top Left Header: iByte RESTORANT
+    // Top Left Header: iByte RESTAURANT
     {
       id: 't4-title',
       type: 'title',
@@ -31,7 +31,7 @@ export const TEMPLATE_4 = {
       width: 220,
       height: 30,
       zIndex: 2,
-      text: 'RESTORANT',
+      text: 'RESTAURANT',
       fontFamily: 'Space Grotesk',
       fontSize: 20,
       color: '#ffffff',
