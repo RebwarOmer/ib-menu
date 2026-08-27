@@ -123,19 +123,19 @@ export default function CanvasElement({
       {el.type === 'item' && (
         <div className="w-full h-full flex flex-col justify-between">
           <div
-            className="flex-1 w-full relative overflow-hidden flex items-center justify-center transition-all"
+            className={`w-full relative overflow-hidden flex items-center justify-center transition-all ${el.hideFooter ? 'h-full' : 'flex-1'}`}
             style={{
-              backgroundColor: el.bgColor || '#f8fafc',
+              backgroundColor: el.bgColor || (el.hideFooter ? 'transparent' : '#f8fafc'),
               border: el.showBorder ? `2px solid ${el.borderColor || '#cbd5e1'}` : 'none',
-              borderRadius: el.radius || '12px'
+              borderRadius: el.radius || (el.hideFooter ? '0px' : '12px')
             }}
           >
             {el.image ? (
               <img
                 src={el.image}
                 alt="shape-img"
-                className="w-full h-full object-cover pointer-events-none"
-                style={{ borderRadius: el.radius || '12px' }}
+                className={`w-full h-full ${el.fitMode === 'contain' || el.bgColor === 'transparent' || el.hideFooter ? 'object-contain' : 'object-cover'} pointer-events-none`}
+                style={{ borderRadius: el.radius || '0px' }}
               />
             ) : (
               <span className="text-[10px] text-slate-400 font-semibold italic p-1 text-center">

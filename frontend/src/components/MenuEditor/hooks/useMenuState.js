@@ -22,6 +22,7 @@ export function useMenuState() {
     handleResetProgress,
     updateCurrentPage,
     updateElements,
+    applyPrebuiltTemplate,
     addNewPage,
     deletePage
   } = pageHistory
@@ -81,6 +82,7 @@ export function useMenuState() {
     handleResetProgress: () => handleResetProgress(setSelectedIds),
     updateCurrentPage,
     updateElements,
+    applyPrebuiltTemplate,
     bringToFront,
     sendToBack,
     moveUp,

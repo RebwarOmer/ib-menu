@@ -64,7 +64,7 @@ export default function AddSheet({
               }}
               className="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/50 text-[11px] font-semibold text-slate-300 flex items-center justify-between transition"
             >
-              <span>{shape.id === 'square' ? 'چوارگۆشە' : shape.id === 'circle' ? 'بازنەیی' : shape.id === 'rectangle' ? 'لاکێشە' : shape.id === 'line-h' ? 'هێڵی ئاسۆیی' : 'هێڵی ستونی'}</span>
+              <span>{shape.name || shape.id}</span>
               <Plus className="w-3.5 h-3.5 text-amber-400" />
             </button>
           ))}

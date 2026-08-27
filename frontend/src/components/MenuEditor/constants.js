@@ -29,9 +29,12 @@ export const DEFAULT_PAGES = [
 ]
 
 export const SHAPES_LIST = [
-  { id: 'square', width: 180, height: 210, radius: '12px', isLine: false },
-  { id: 'circle', width: 180, height: 210, radius: '50%', isLine: false },
-  { id: 'rectangle', width: 340, height: 140, radius: '12px', isLine: false },
-  { id: 'line-h', width: 360, height: 4, radius: '2px', isLine: true, lineOrientation: 'horizontal' },
-  { id: 'line-v', width: 4, height: 260, radius: '2px', isLine: true, lineOrientation: 'vertical' }
+  { id: 'circle-clean', name: 'بازنەیی (ڕووت/وێنە)', width: 160, height: 160, radius: '50%', isLine: false, hideFooter: true },
+  { id: 'square-clean', name: 'چوارگۆشە (ڕووت/وێنە)', width: 160, height: 160, radius: '16px', isLine: false, hideFooter: true },
+  { id: 'rectangle-clean', name: 'لاکێشە (ڕووت/وێنە)', width: 280, height: 160, radius: '16px', isLine: false, hideFooter: true },
+  { id: 'circle', name: 'بازنەیی + ناونیشان و نرخ', width: 180, height: 210, radius: '50%', isLine: false, hideFooter: false },
+  { id: 'square', name: 'چوارگۆشە + ناونیشان و نرخ', width: 180, height: 210, radius: '16px', isLine: false, hideFooter: false },
+  { id: 'rectangle', name: 'لاکێشە + ناونیشان و نرخ', width: 340, height: 140, radius: '16px', isLine: false, hideFooter: false },
+  { id: 'line-h', name: 'هێڵی ئاسۆیی', width: 360, height: 4, radius: '2px', isLine: true, lineOrientation: 'horizontal' },
+  { id: 'line-v', name: 'هێڵی ستونی', width: 4, height: 260, radius: '2px', isLine: true, lineOrientation: 'vertical' }
 ]

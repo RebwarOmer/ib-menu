@@ -100,6 +100,17 @@ export default function BottomDockNav({
           </button>
 
           <button
+            onClick={() => setActiveBottomTab(activeBottomTab === 'templates' ? null : 'templates')}
+            className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition active:scale-95 flex-shrink-0 ${
+              activeBottomTab === 'templates' ? 'bg-amber-400 text-slate-950 font-bold shadow-lg shadow-amber-500/20' : 'hover:bg-slate-800/80 text-amber-400'
+            }`}
+            title="Templates"
+          >
+            <Sparkles className="w-5 h-5 text-amber-400" />
+            <span className="text-[10px] font-semibold mt-0.5">تێمپلەیت</span>
+          </button>
+
+          <button
             onClick={duplicateSelected}
             className="flex flex-col items-center justify-center py-1 px-2.5 rounded-xl hover:bg-slate-800/80 text-slate-300 hover:text-white transition active:scale-95 flex-shrink-0"
             title="Duplicate"
@@ -136,7 +147,7 @@ export default function BottomDockNav({
             }`}
           >
             <Sparkles className="w-5 h-5 text-amber-400" />
-            <span className="text-[10px] font-semibold mt-0.5">ڕووکارەکان</span>
+            <span className="text-[10px] font-semibold mt-0.5">تێمپلەیت</span>
           </button>
 
           <button

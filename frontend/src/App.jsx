@@ -58,16 +58,6 @@ export default function App() {
 
           {/* Navigation Links Group */}
           <nav className="flex items-center gap-1.5 sm:gap-6 text-xs sm:text-sm font-semibold">
-            <a
-              href="https://i-byte.tech"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-slate-300 hover:text-amber-400 hover:bg-slate-800/60 transition-all active:scale-95 flex items-center gap-1 sm:gap-1.5"
-            >
-              <span className="whitespace-nowrap">{t.mainWebsite}</span>
-              <ExternalLink className="w-3 h-3 sm:w-3.5 sm:h-3.5 opacity-70 flex-shrink-0" />
-            </a>
-
             <button
               onClick={() => setLang(lang === 'ku' ? 'en' : 'ku')}
               className="px-2.5 py-1.5 sm:px-3.5 sm:py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-[11px] sm:text-xs font-bold text-amber-300 flex items-center gap-1 sm:gap-1.5 transition-all active:scale-95 shadow-sm flex-shrink-0"
@@ -109,7 +99,7 @@ export default function App() {
             </p>
 
             {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto">
               <button
                 onClick={() => setActiveTab('create')}
                 className="w-full sm:w-auto px-8 py-4 rounded-xl font-extrabold text-base text-slate-950 bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 transition-all shadow-xl shadow-amber-500/25 hover:shadow-amber-500/40 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2"
@@ -117,15 +107,6 @@ export default function App() {
                 <Sparkles className="w-5 h-5 text-slate-950" />
                 <span>{t.createNow} &rarr;</span>
               </button>
-              <a
-                href="https://i-byte.tech"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full sm:w-auto px-8 py-4 rounded-xl font-bold text-base text-[#faf9f5] bg-[#1c1c1b] border border-[rgba(250,249,245,0.15)] hover:border-amber-500/50 hover:text-amber-300 transition backdrop-blur-sm flex items-center justify-center gap-2"
-              >
-                <span>{t.visitMain}</span>
-                <ExternalLink className="w-4 h-4 opacity-70" />
-              </a>
             </div>
           </div>
         )}

@@ -8,7 +8,8 @@ import {
   Maximize2,
   Minimize2,
   Download,
-  Loader2
+  Loader2,
+  Sparkles
 } from 'lucide-react'
 
 export default function EditorHeader({
@@ -24,7 +25,9 @@ export default function EditorHeader({
   orientation,
   setOrientation,
   handleExportPDF,
-  isExporting
+  isExporting,
+  activeBottomTab,
+  setActiveBottomTab
 }) {
   return (
     <header dir="ltr" className="h-14 sm:h-16 flex-shrink-0 border-b border-slate-800/80 bg-[#161922]/90 backdrop-blur-xl px-2 sm:px-4 flex items-center justify-between z-30 shadow-xl gap-1 sm:gap-2">

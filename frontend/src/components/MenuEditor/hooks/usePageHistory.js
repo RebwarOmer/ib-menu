@@ -3,7 +3,7 @@ import { DEFAULT_PAGES } from '../constants'
 
 export function usePageHistory() {
   const [orientation, setOrientation] = useState(() => {
-    return localStorage.getItem('ib_menu_orientation') || 'landscape'
+    return localStorage.getItem('ib_menu_orientation') || 'portrait'
   })
   const [activePageIndex, setActivePageIndex] = useState(0)
 
@@ -75,23 +75,49 @@ export function usePageHistory() {
       localStorage.removeItem('ib_menu_pages')
       localStorage.removeItem('ib_menu_orientation')
       setPages(DEFAULT_PAGES)
-      setOrientation('landscape')
+      setOrientation('portrait')
       if (setSelectedIds) setSelectedIds(['title-1'])
       setHistory([JSON.stringify(DEFAULT_PAGES)])
       setHistoryIndex(0)
     }
   }
 
-  const updateCurrentPage = (key, val) => {
-    const updated = pages.map((p, idx) => idx === activePageIndex ? { ...p, [key]: val } : p)
-    setPages(updated)
-    pushState(updated)
+  const updateCurrentPage = (keyOrObj, val) => {
+    setPages(prevPages => {
+      const nextPages = prevPages.map((p, idx) => {
+        if (idx === activePageIndex) {
+          if (typeof keyOrObj === 'object' && keyOrObj !== null) {
+            return { ...p, ...keyOrObj }
+          }
+          return { ...p, [keyOrObj]: val }
+        }
+        return p
+      })
+      pushState(nextPages)
+      return nextPages
+    })
   }
 
   const updateElements = (newElems) => {
-    const updated = pages.map((p, idx) => idx === activePageIndex ? { ...p, elements: newElems } : p)
-    setPages(updated)
-    pushState(updated)
+    setPages(prevPages => {
+      const nextPages = prevPages.map((p, idx) => idx === activePageIndex ? { ...p, elements: newElems } : p)
+      pushState(nextPages)
+      return nextPages
+    })
+  }
+
+  const applyPrebuiltTemplate = (tpl) => {
+    if (tpl.orientation) setOrientation(tpl.orientation)
+    setPages(prevPages => {
+      const nextPages = prevPages.map((p, idx) => idx === activePageIndex ? {
+        ...p,
+        bgColor: tpl.bgColor || '#ffffff',
+        bgImage: tpl.bgImage || null,
+        elements: tpl.elements || []
+      } : p)
+      pushState(nextPages)
+      return nextPages
+    })
   }
 
   const addNewPage = () => {
@@ -136,6 +162,7 @@ export function usePageHistory() {
     handleResetProgress,
     updateCurrentPage,
     updateElements,
+    applyPrebuiltTemplate,
     addNewPage,
     deletePage
   }

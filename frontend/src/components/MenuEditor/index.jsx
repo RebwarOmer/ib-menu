@@ -51,7 +51,8 @@ export default function MenuEditor({ onBack }) {
     addStandaloneText,
     addShapeElement,
     updateSelected,
-    toggleSelectedStyle
+    toggleSelectedStyle,
+    applyPrebuiltTemplate
   } = menuState
 
   const canvasInteractions = useCanvasInteractions({
@@ -123,6 +124,8 @@ export default function MenuEditor({ onBack }) {
         setOrientation={setOrientation}
         handleExportPDF={handleExportPDF}
         isExporting={isExporting}
+        activeBottomTab={activeBottomTab}
+        setActiveBottomTab={setActiveBottomTab}
       />
 
       <div className="flex-1 flex overflow-hidden relative">
@@ -184,6 +187,9 @@ export default function MenuEditor({ onBack }) {
         setActivePageIndex={setActivePageIndex}
         addNewPage={addNewPage}
         deletePage={deletePage}
+        setOrientation={setOrientation}
+        updateElements={updateElements}
+        applyPrebuiltTemplate={applyPrebuiltTemplate}
       />
 
       <BottomDockNav

@@ -135,6 +135,7 @@ export function useElementActions({
       radius: shapeItem.radius || '0px',
       rotation: 0,
       zIndex: maxZ + 1,
+      hideFooter: !!shapeItem.hideFooter,
       itemName: '',
       itemPrice: '',
       itemDesc: '',

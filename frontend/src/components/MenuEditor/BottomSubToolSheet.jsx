@@ -42,9 +42,52 @@ export default function BottomSubToolSheet({
   activePageIndex,
   setActivePageIndex,
   addNewPage,
-  deletePage
+  deletePage,
+  setOrientation,
+  updateElements,
+  applyPrebuiltTemplate
 }) {
   if (!activeBottomTab) return null
+
+  const needsSelection = ['font', 'color', 'stroke', 'opacity', 'edit-text'].includes(activeBottomTab)
+  if (needsSelection && !primarySelectedElem) return null
+
+  if (activeBottomTab === 'templates') {
+    return (
+      <div
+        className="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4"
+        onClick={() => setActiveBottomTab(null)}
+      >
+        <div
+          className="w-full max-w-[760px] h-[640px] max-h-[88vh] bg-[#161922] border-2 border-amber-500/80 p-6 sm:p-8 text-slate-100 rounded-3xl shadow-[0_30px_90px_rgba(0,0,0,0.95)] backdrop-blur-2xl flex flex-col relative overflow-hidden"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-4 flex-shrink-0">
+            <h3 className="text-sm font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-amber-400" />
+              <span>تێمپلەتە ئامادەکراوەکان (Prebuilt Templates)</span>
+            </h3>
+            <button
+              onClick={() => setActiveBottomTab(null)}
+              className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto pr-1">
+            <TemplatesSheet
+              updateCurrentPage={updateCurrentPage}
+              setActiveBottomTab={setActiveBottomTab}
+              setOrientation={setOrientation}
+              updateElements={updateElements}
+              applyPrebuiltTemplate={applyPrebuiltTemplate}
+            />
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div
@@ -54,7 +97,6 @@ export default function BottomSubToolSheet({
       <div className="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
         <h3 className="text-xs font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
           {activeBottomTab === 'add' && <><Plus className="w-4 h-4" /> زیادکردنی ئەندام (Add)</>}
-          {activeBottomTab === 'templates' && <><Sparkles className="w-4 h-4" /> ڕووکارە ئامادەکراوەکان (Templates)</>}
           {activeBottomTab === 'canvas' && <><Palette className="w-4 h-4" /> پاشبنەما (Background & Canvas)</>}
           {activeBottomTab === 'font' && <><Baseline className="w-4 h-4" /> فۆنتەکان (Fonts)</>}
           {activeBottomTab === 'color' && <><Palette className="w-4 h-4" /> ڕەنگەکان (Color)</>}
@@ -78,13 +120,6 @@ export default function BottomSubToolSheet({
           handleUploadAsset={handleUploadAsset}
           handleUploadCustomFont={handleUploadCustomFont}
           addShapeElement={addShapeElement}
-          setActiveBottomTab={setActiveBottomTab}
-        />
-      )}
-
-      {activeBottomTab === 'templates' && (
-        <TemplatesSheet
-          updateCurrentPage={updateCurrentPage}
           setActiveBottomTab={setActiveBottomTab}
         />
       )}

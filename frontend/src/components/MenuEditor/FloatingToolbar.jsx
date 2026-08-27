@@ -6,7 +6,8 @@ import {
   Sliders,
   Baseline,
   MoreHorizontal,
-  Trash2
+  Trash2,
+  Image as ImageIcon
 } from 'lucide-react'
 import LineAttributesPopover from './popovers/LineAttributesPopover'
 import TextFormattingPopover from './popovers/TextFormattingPopover'
@@ -66,6 +67,28 @@ export default function FloatingToolbar({
       >
         <ClipboardCheck className="w-4 h-4" />
       </button>
+
+      {['item', 'asset-image'].includes(primarySelectedElem.type) && (
+        <label
+          className="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 flex items-center justify-center cursor-pointer transition active:scale-95"
+          title="بارکردن / گۆڕینی وێنەی شێوە (Upload / Change Shape Image)"
+        >
+          <ImageIcon className="w-4 h-4 text-emerald-400" />
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) => {
+              const file = e.target.files[0]
+              if (file) {
+                const reader = new FileReader()
+                reader.onload = (ev) => updateSelected('image', ev.target.result)
+                reader.readAsDataURL(file)
+              }
+            }}
+            className="hidden"
+          />
+        </label>
+      )}
 
       <div className="relative">
         <button
